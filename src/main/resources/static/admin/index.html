@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#1a1714">
+<title>Admin — Maxi Hair Style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/admin/css/admin.css?v=2">
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-text">
+        <div class="logo">Maxi Hair <em>Style</em></div>
+        <div class="sub">panel admin</div>
+      </div>
+      <button class="sidebar-close" id="sidebarCloseBtn" aria-label="Cerrar menú">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">principal</div>
+        <div class="nav-item active" data-page="dashboard"><span class="icon"><i class="fa-solid fa-chart-bar"></i></span> Dashboard</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">gestión</div>
+        <div class="nav-item" data-page="productos"><span class="icon"><i class="fa-solid fa-pump-soap"></i></span> Productos</div>
+        <div class="nav-item" data-page="servicios"><span class="icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span> Servicios</div>
+        <div class="nav-item" data-page="especialistas"><span class="icon"><i class="fa-solid fa-user-nurse"></i></span> Especialistas</div>
+        <div class="nav-item" data-page="citas"><span class="icon"><i class="fa-solid fa-calendar-days"></i></span> Citas</div>
+        <div class="nav-item" data-page="tickets"><span class="icon"><i class="fa-solid fa-ticket"></i></span> Tickets</div>
+        <div class="nav-item" data-page="pedidos"><span class="icon"><i class="fa-solid fa-box"></i></span> Pedidos</div>
+        <div class="nav-item" data-page="cupones"><span class="icon"><i class="fa-solid fa-tag"></i></span> Cupones</div>
+        <div class="nav-item" data-page="usuarios"><span class="icon"><i class="fa-solid fa-user"></i></span> Usuarios</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">inventario</div>
+        <div class="nav-item" data-page="stock"><span class="icon"><i class="fa-solid fa-clipboard-list"></i></span> Stock / Inventario</div>
+        <div class="nav-item" data-page="heroMedia"><span class="icon"><i class="fa-solid fa-photo-film"></i></span> Hero / Media</div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-name" id="adminName">Admin</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px" id="adminEmail">admin@salon.com</div>
+      </div>
+      <button class="btn-logout" id="logoutBtn">cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-hamburger" id="hamburgerBtn" aria-label="Abrir menú">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:var(--t3)" id="todayDate"></span>
+      </div>
+    </div>
+    <div class="page-content" id="pageContent"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="modal-close" id="modalCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ICON PICKER MODAL -->
+<div class="icon-picker-overlay" id="iconPickerOverlay">
+  <div class="icon-picker-box">
+    <div class="icon-picker-header">
+      <span>Seleccionar icono</span>
+      <button id="iconPickerCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="icon-picker-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="iconSearch" placeholder="Buscar icono..." oninput="IconPicker.filter(this.value)">
+    </div>
+    <div class="icon-picker-cats" id="iconCats"></div>
+    <div class="icon-picker-grid" id="iconGrid"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- JS -->
+<script src="/admin/js/utils/helpers.js"></script>
+<script src="/admin/js/utils/iconPicker.js"></script>
+<script src="/admin/js/api/apiClient.js"></script>
+<script src="/admin/js/services/dashboardService.js"></script>
+<script src="/admin/js/services/productoService.js"></script>
+<script src="/admin/js/services/servicioService.js"></script>
+<script src="/admin/js/services/especialistaService.js"></script>
+<script src="/admin/js/services/citaService.js"></script>
+<script src="/admin/js/services/pedidoService.js"></script>
+<script src="/admin/js/services/cuponService.js"></script>
+<script src="/admin/js/services/ticketService.js"></script>
+<script src="/admin/js/services/heroMediaService.js"></script>
+<script src="/admin/js/services/usuarioService.js"></script>
+<script src="/admin/js/services/uploadService.js"></script>
+<script src="/admin/js/pages/dashboard.js"></script>
+<script src="/admin/js/pages/productos.js?v=5"></script>
+<script src="/admin/js/pages/servicios.js"></script>
+<script src="/admin/js/pages/especialistas.js"></script>
+<script src="/admin/js/pages/citas.js"></script>
+<script src="/admin/js/pages/tickets.js"></script>
+<script src="/admin/js/pages/pedidos.js?v=2"></script>
+
+<script src="/admin/js/pages/cupones.js"></script>
+<script src="/admin/js/pages/usuarios.js"></script>
+<script src="/admin/js/pages/stock.js"></script>
+<script src="/admin/js/pages/heroMedia.js"></script>
+<script src="/admin/js/app.js"></script>
+</body>
+</html>

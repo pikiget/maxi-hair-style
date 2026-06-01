@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin — Maxi Hair Style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body class="login-body">
+<div class="login-card">
+  <div class="login-brand">Maxi Hair <em>Style</em></div>
+  <p class="login-sub">Panel de Administración</p>
+  <h2>Iniciar Sesión</h2>
+  <p class="login-sub">Ingresa con tu cuenta de administrador</p>
+  <form id="loginForm">
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="loginEmail" placeholder="admin@salon.com" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" type="password" id="loginPassword" placeholder="••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">ingresar</button>
+    <p id="loginError" style="color:var(--danger);font-size:12px;text-align:center;margin-top:14px;display:none"></p>
+  </form>
+</div>
+<script>
+  if(localStorage.getItem('admin_token')) window.location.href='/admin/index.html';
+  document.getElementById('loginForm').addEventListener('submit', async(e)=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn');
+    const err=document.getElementById('loginError');
+    btn.disabled=true; btn.textContent='ingresando...'; err.style.display='none';
+    try{
+      const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email:document.getElementById('loginEmail').value,password:document.getElementById('loginPassword').value})});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.message||'Credenciales inválidas');
+      if(d.rol!=='ADMIN') throw new Error('Acceso solo para administradores');
+      localStorage.setItem('admin_token',d.token);
+      localStorage.setItem('admin_user',JSON.stringify(d));
+      window.location.href='/admin/index.html';
+    }catch(ex){err.textContent=ex.message;err.style.display='block';}
+    finally{btn.disabled=false;btn.textContent='ingresar';}
+  });
+</script>
+</body>
+</html>

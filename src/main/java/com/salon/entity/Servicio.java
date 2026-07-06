@@ -31,6 +31,10 @@ public class Servicio extends BaseAuditEntity {
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 
+    /** Posición focal CSS para object-position (ej: "50% 30%"). Nulo = center */
+    @Column(name = "imagen_posicion", length = 30)
+    private String imagenPosicion;
+
     @Column(name = "icono", length = 100)
     private String icono;
 

@@ -18,6 +18,8 @@ const PAGES = {
   forgotPassword:  { title: 'Recuperar Contraseña',handler: AuthPage,              method: 'renderForgotPassword', auth: false },
   verifyCode:      { title: 'Verificar Código',    handler: AuthPage,              method: 'renderVerifyCode',     auth: false },
   newPassword:     { title: 'Nueva Contraseña',    handler: AuthPage,              method: 'renderNewPassword',    auth: false },
+  siguenos:        { title: 'Síguenos',            handler: SiguenosPage,          auth: false },
+  quiz:            { title: 'Quiz Capilar',         handler: QuizPage,              auth: false },
 };
 
 let currentPage = 'home';
@@ -40,7 +42,7 @@ function _renderPage(page) {
   if (['productoDetalle', 'servicioDetalle'].includes(page)) {
     document.getElementById('pageContent').innerHTML = '';
   }
-  const needsLayout = ['home', 'servicios', 'especialistas', 'productos'].includes(page);
+  const needsLayout = ['home', 'servicios', 'especialistas', 'productos', 'siguenos', 'quiz'].includes(page);
   if (needsLayout) {
     document.getElementById('pageContent').innerHTML = '<div id="content"></div>';
   }
@@ -112,6 +114,24 @@ const HS = (() => {
     return Math.max(1, Math.round((vp.offsetWidth + gap) / (cardW + gap)));
   }
 
+  function _initTouch(id) {
+    const s = _get(id);
+    if (!s || s._touchBound) return;
+    s._touchBound = true;
+    let startX = 0, startY = 0;
+    s.vp.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    s.vp.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = Math.abs(e.changedTouches[0].clientY - startY);
+      // Solo deslizamiento horizontal con mínimo 40px y no diagonal
+      if (Math.abs(dx) < 40 || dy > Math.abs(dx) * 1.2) return;
+      dx < 0 ? HS.next(id) : HS.prev(id);
+    }, { passive: true });
+  }
+
   function _goto(id, n) {
     const s = _get(id);
     if (!s || !s.total) return;
@@ -144,6 +164,7 @@ const HS = (() => {
     init(id) {
       _buildDots(id);
       if (state[id]) state[id].idx = 0;
+      _initTouch(id);
     },
     prev(id)  { const s = _get(id); if(s){ const vis=_cardsVisible(s.vp,s.track); _goto(id, s.idx - 1); } },
     next(id)  { const s = _get(id); if(s){ _goto(id, s.idx + 1); } },
@@ -196,19 +217,20 @@ function updateNavAuth() {
   // ── Links de nav exclusivos para usuarios logueados ──
   if (navLinks) {
     navLinks.querySelectorAll('.nav-auth-link').forEach(el => el.remove());
+    // "Síguenos" siempre está al final; los auth-links se insertan antes de él
+    const siguenosEl = navLinks.querySelector('[data-page="siguenos"]');
     if (auth) {
-      navLinks.insertAdjacentHTML('beforeend', `
-        <a class="nav-auth-link" data-page="misCitas"    onclick="closeMobileNav();navigateTo('misCitas')">mis citas</a>
-        <a class="nav-auth-link" data-page="misPedidos"  onclick="closeMobileNav();navigateTo('misPedidos')">mis pedidos</a>
-      `);
+      const authHtml = `
+        <a class="nav-auth-link" data-page="misCitas"   onclick="closeMobileNav();navigateTo('misCitas')">mis citas</a>
+        <a class="nav-auth-link" data-page="misPedidos" onclick="closeMobileNav();navigateTo('misPedidos')">mis pedidos</a>
+      `;
+      if (siguenosEl) siguenosEl.insertAdjacentHTML('beforebegin', authHtml);
+      else navLinks.insertAdjacentHTML('beforeend', authHtml);
     }
   }
 
   if (auth) {
     navRight.innerHTML = `
-      <a class="nav-whatsapp" href="https://wa.me/51957609397?text=Comunicate%20con%20nosotros" target="_blank" title="Contáctanos por WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i><span class="nav-wa-text">contáctanos</span>
-      </a>
       <button class="nav-icon" onclick="navigateTo('carrito')" style="position:relative">
         🛒<span class="cart-badge" id="cartBadge">0</span>
       </button>
@@ -227,9 +249,6 @@ function updateNavAuth() {
     }).catch(() => {});
   } else {
     navRight.innerHTML = `
-      <a class="nav-whatsapp" href="https://wa.me/51957609397?text=Comunicate%20con%20nosotros" target="_blank" title="Contáctanos por WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i><span class="nav-wa-text">contáctanos</span>
-      </a>
       <button class="nav-auth" onclick="navigateTo('register')">ingresar</button>`;
   }
 }
@@ -247,6 +266,14 @@ function doLogout() {
   updateNavAuth();
   navigateTo('home');
   showToast('Sesión cerrada');
+}
+
+// ── Footer acordeón (solo móvil/tablet) ──────────────────────────────────────
+function toggleFooterCol(h4) {
+  if (window.innerWidth > 768) return; // en desktop/tablet el footer siempre va expandido
+  const col = h4.closest('.footer-col');
+  if (!col) return;
+  col.classList.toggle('open');
 }
 
 // ── Soporte desde el footer ──────────────────────────────────────────────────

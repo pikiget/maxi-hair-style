@@ -76,6 +76,19 @@ public class Producto extends BaseAuditEntity {
     @Column(name = "promo_hasta")
     private LocalDate promoHasta;
 
+    /** Quiz capilar — CSV de valores aplicables */
+    @Column(name = "quiz_texturas", length = 150)
+    private String quizTexturas;
+
+    @Column(name = "quiz_cueros", length = 150)
+    private String quizCueros;
+
+    @Column(name = "quiz_estados", length = 150)
+    private String quizEstados;
+
+    @Column(name = "quiz_soluciones", length = 200)
+    private String quizSoluciones;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id")
     private CategoriaProducto categoria;

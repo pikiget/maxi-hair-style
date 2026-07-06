@@ -34,6 +34,10 @@ public class ProductoResponse {
     private boolean esPromocion;
     private BigDecimal precioPromocion;
     private LocalDate promoHasta;
+    private String quizTexturas;
+    private String quizCueros;
+    private String quizEstados;
+    private String quizSoluciones;
 
     public static ProductoResponse from(Producto p) {
         return ProductoResponse.builder()
@@ -57,6 +61,10 @@ public class ProductoResponse {
                 .esPromocion(p.isEsPromocion())
                 .precioPromocion(p.getPrecioPromocion())
                 .promoHasta(p.getPromoHasta())
+                .quizTexturas(p.getQuizTexturas())
+                .quizCueros(p.getQuizCueros())
+                .quizEstados(p.getQuizEstados())
+                .quizSoluciones(p.getQuizSoluciones())
                 .build();
     }
 

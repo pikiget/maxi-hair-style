@@ -25,7 +25,7 @@ const ServicioDetallePage = {
       }
 
       const iconHtml = s.imagenUrl
-        ? `<img src="${s.imagenUrl}" alt="${H.esc(s.nombre)}">`
+        ? `<img src="${s.imagenUrl}" alt="${H.esc(s.nombre)}" style="object-position:${s.imagenPosicion||'50% 50%'}">`
         : `<span style="font-size:96px;line-height:1">${s.icono && /\bfa[sr]?\b|\bfa-/i.test(s.icono)
             ? `<i class="${s.icono}" style="font-size:96px;color:var(--t3)"></i>`
             : (s.icono || '✨')}</span>`;
@@ -49,6 +49,7 @@ const ServicioDetallePage = {
             <!-- Imagen / Icono -->
             <div class="detalle-img-box">
               ${iconHtml}
+              <div style="position:absolute;top:18px;left:18px;display:flex;flex-direction:column;gap:6px;z-index:1">${H.badgesHtml(s)}</div>
             </div>
 
             <!-- Info -->
@@ -68,7 +69,7 @@ const ServicioDetallePage = {
                 </div>
                 <div>
                   <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t4);margin-bottom:8px">Precio</div>
-                  <div class="detalle-precio" style="margin-bottom:0">S/ ${Number(s.precio).toFixed(0)}</div>
+                  ${H.precioHtml(s, true)}
                 </div>
               </div>
 

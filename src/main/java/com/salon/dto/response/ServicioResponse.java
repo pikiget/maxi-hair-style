@@ -20,6 +20,7 @@ public class ServicioResponse {
     private Integer duracionMinutos;
     private BigDecimal precio;
     private String imagenUrl;
+    private String imagenPosicion;
     private String icono;
     private String categoriaNombre;
     private Long categoriaId;
@@ -36,6 +37,7 @@ public class ServicioResponse {
                 .duracionMinutos(s.getDuracionMinutos())
                 .precio(s.getPrecio())
                 .imagenUrl(s.getImagenUrl())
+                .imagenPosicion(s.getImagenPosicion())
                 .icono(s.getIcono())
                 .categoriaId(s.getCategoria() != null ? s.getCategoria().getId() : null)
                 .categoriaNombre(s.getCategoria() != null ? s.getCategoria().getNombre() : null)

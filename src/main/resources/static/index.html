@@ -35,12 +35,11 @@
     <a data-page="servicios"     onclick="closeMobileNav();navigateTo('servicios')">servicios</a>
     <a data-page="productos"     onclick="closeMobileNav();navigateTo('productos')">tienda</a>
     <a data-page="reservar"      onclick="closeMobileNav();navigateTo('reservar')">reservar cita</a>
+    <a data-page="siguenos"      onclick="closeMobileNav();navigateTo('siguenos')" class="nav-siguenos">
+      <i class="fa-solid fa-heart" style="font-size:11px;margin-right:5px"></i>síguenos
+    </a>
   </div>
   <div class="nav-right" id="navRight">
-    <a class="nav-whatsapp" href="https://wa.me/51957609397?text=Comunicate%20con%20nosotros" target="_blank" title="Contáctanos por WhatsApp">
-      <i class="fa-brands fa-whatsapp"></i>
-      <span class="nav-wa-text">contáctanos</span>
-    </a>
     <button class="nav-auth" onclick="navigateTo('login')">ingresar</button>
   </div>
   <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileNav()" aria-label="Menú">
@@ -55,11 +54,11 @@
 <footer class="footer">
   <div class="footer-grid">
     <div>
-      <div class="logo" onclick="navigateTo('home')">Maxi Hair <em>Style</em></div> 
+      <div class="logo" onclick="navigateTo('home')">Maxi Hair <em>Style</em></div>
       <p style="margin-top:14px;font-size:13px;color:var(--t3);line-height:1.8;font-weight:300">Tu espacio de bienestar y transformación. Más de 15 años creando experiencias de belleza memorables en Lima.</p>
     </div>
-    <div>
-      <h4>Servicios</h4>
+    <div class="footer-col">
+      <h4 onclick="toggleFooterCol(this)">Servicios <i class="fa-solid fa-chevron-down footer-col-icon"></i></h4>
       <ul>
         <li><a onclick="navigateTo('servicios')">Tratamientos faciales</a></li>
         <li><a onclick="navigateTo('servicios')">Cuidado capilar</a></li>
@@ -67,8 +66,8 @@
         <li><a onclick="navigateTo('servicios')">Masajes relajantes</a></li>
       </ul>
     </div>
-    <div>
-      <h4>Tienda</h4>
+    <div class="footer-col">
+      <h4 onclick="toggleFooterCol(this)">Tienda <i class="fa-solid fa-chevron-down footer-col-icon"></i></h4>
       <ul>
         <li><a onclick="navigateTo('productos')">Skincare</a></li>
         <li><a onclick="navigateTo('productos')">Cabello</a></li>
@@ -76,8 +75,8 @@
         <li><a onclick="navigateTo('productos')">Fragancias</a></li>
       </ul>
     </div>
-    <div>
-      <h4>Contacto</h4>
+    <div class="footer-col">
+      <h4 onclick="toggleFooterCol(this)">Contacto <i class="fa-solid fa-chevron-down footer-col-icon"></i></h4>
       <ul>
         <li><span><i class="fa-solid fa-location-dot"></i> Av. Lima - Lima - Santiago de Surco</span></li>
         <li><span><i class="fa-solid fa-phone"></i> +51 957 609 397</span></li>
@@ -95,8 +94,8 @@
     </div>
 
     <!-- Soporte -->
-    <div>
-      <h4>Soporte</h4>
+    <div class="footer-col">
+      <h4 onclick="toggleFooterCol(this)">Soporte <i class="fa-solid fa-chevron-down footer-col-icon"></i></h4>
       <ul>
         <li>
           <a onclick="footerWA('pedido')" style="display:flex;align-items:center;gap:8px;cursor:pointer">
@@ -128,7 +127,9 @@
       </ul>
     </div>
   </div>
-  <div class="footer-bottom">© 2026 Maxi Hair Style. Todos los derechos reservados.</div>
+  <div class="footer-bottom" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px">
+    <span>© 2026 Maxi Hair Style. Todos los derechos reservados.</span>
+  </div>
 </footer>
 
 <!-- WhatsApp Floating Button -->
@@ -168,17 +169,20 @@
 <script src="/js/services/pedidoService.js?v=2"></script>
 <script src="/js/services/whatsappService.js?v=3"></script>
 <script src="/js/services/resenaService.js"></script>
-<script src="/js/pages/home.js?v=4"></script>
-<script src="/js/pages/servicios.js?v=2"></script>
+<script src="/js/services/quizService.js?v=1"></script>
+<script src="/js/pages/home.js?v=5"></script>
+<script src="/js/pages/servicios.js?v=3"></script>
 <script src="/js/pages/especialistas.js?v=2"></script>
 <script src="/js/pages/productos.js?v=4"></script>
 <script src="/js/pages/productoDetalle.js?v=8"></script>
-<script src="/js/pages/servicioDetalle.js?v=3"></script>
-<script src="/js/pages/reservar.js?v=4"></script>
+<script src="/js/pages/servicioDetalle.js?v=4"></script>
+<script src="/js/pages/reservar.js?v=5"></script>
 <script src="/js/pages/misCitas.js?v=3"></script>
-<script src="/js/pages/carrito.js?v=4"></script>
+<script src="/js/pages/carrito.js?v=5"></script>
 <script src="/js/pages/misPedidos.js?v=4"></script>
 <script src="/js/pages/auth.js?v=2"></script>
+<script src="/js/pages/siguenos.js?v=2"></script>
+<script src="/js/pages/quiz.js?v=3"></script>
 <script src="/js/app.js?v=3"></script>
 
 </body>

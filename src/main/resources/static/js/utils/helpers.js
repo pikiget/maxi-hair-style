@@ -29,6 +29,39 @@ const H = {
 
   labelCita:  e => ({ PENDIENTE:'Pendiente', CONFIRMADA:'Confirmada', EN_PROCESO:'En proceso', COMPLETADA:'Completada', CANCELADA:'Cancelada' })[e] || e,
   labelPedido:e => ({ PENDIENTE:'Pendiente', PAGADO:'Pagado',         ENVIADO:'Enviado',       ENTREGADO:'Entregado',   CANCELADO:'Cancelado'  })[e] || e,
+
+  // ── Nuevo / Promoción — usado en servicios y productos (home, listados, detalle, carrito) ──
+  promoActiva: item => {
+    if (!item || !item.esPromocion || !item.precioPromocion) return false;
+    const hoy = new Date().toISOString().split('T')[0];
+    return !item.promoHasta || item.promoHasta >= hoy;
+  },
+  descuentoPct: item => {
+    if (!H.promoActiva(item)) return 0;
+    return Math.round(100 - (Number(item.precioPromocion) / Number(item.precio)) * 100);
+  },
+  // Etiquetas "nuevo" / "oferta" superpuestas (mismo estilo que las cards de producto)
+  badgesHtml: item => {
+    if (!item) return '';
+    const promo = H.promoActiva(item);
+    return `${promo ? '<span style="background:#c0392b;color:#fff;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px">oferta</span>' : ''}${item.esNuevo && !promo ? '<span style="background:#1a7a5e;color:#fff;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px">nuevo</span>' : ''}`;
+  },
+  // Precio con tachado + % de descuento cuando hay promoción activa
+  precioHtml: (item, grande = false) => {
+    const promo = H.promoActiva(item);
+    if (promo) {
+      const descuento = H.descuentoPct(item);
+      return `
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+          <div class="prod-price" style="color:#c0392b;font-size:${grande?'38px':'20px'};line-height:1">S/ ${Number(item.precioPromocion).toFixed(0)}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-start">
+            <span style="font-size:${grande?'12px':'10px'};background:#c0392b;color:#fff;padding:1px 6px;letter-spacing:1px;font-weight:600;margin-bottom:2px">-${descuento}%</span>
+            <span style="font-size:${grande?'14px':'12px'};color:var(--t3);text-decoration:line-through;line-height:1">S/ ${Number(item.precio).toFixed(0)}</span>
+          </div>
+        </div>`;
+    }
+    return `<div class="prod-price" ${grande?'style="font-size:46px"':''}>S/ ${Number(item.precio).toFixed(0)}</div>`;
+  },
 };
 
 // ── Funciones globales de compatibilidad ──

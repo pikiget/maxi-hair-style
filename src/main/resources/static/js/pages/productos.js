@@ -2,7 +2,10 @@ const ProductosPage = {
   _cats: [],
   _catActiva: null,
   _subActiva: null,
-  _tipoActivo: 'todos', // 'todos' | 'productos' | 'combos' | 'ofertas'
+  _tipoActivo: 'todos', // 'todos' | 'productos' | 'combos' | 'ofertas' | 'nuevo'
+  _pag: 1,
+  _PER_PAG: 8,
+  _listAll: [],
 
   async render() {
     this._tipoActivo = 'todos';
@@ -18,7 +21,9 @@ const ProductosPage = {
         ProductoService.listarCategorias().catch(() => [])
       ]);
       this._cats = cats || [];
-      let list = data.content || data;
+      this._listAll = data.content || data;
+      this._pag = 1;
+      let list = this._listAll;
 
       document.getElementById('content').innerHTML = `
         <div class="sec-head">
@@ -37,6 +42,9 @@ const ProductosPage = {
             <button class="chip-f" onclick="ProductosPage.filtrarTipo(this,'ofertas')" style="display:flex;align-items:center;gap:6px">
               <span style="background:#c0392b;color:#fff;font-size:8px;padding:2px 6px;letter-spacing:1px;text-transform:uppercase">%</span>ofertas
             </button>
+            <button class="chip-f" onclick="ProductosPage.filtrarTipo(this,'nuevo')" style="display:flex;align-items:center;gap:6px">
+              <span style="background:#1a7a5e;color:#fff;font-size:8px;padding:2px 6px;letter-spacing:1px;text-transform:uppercase">new</span>nuevo
+            </button>
           </div>
 
           <!-- Barra búsqueda -->
@@ -54,15 +62,11 @@ const ProductosPage = {
             ${this._renderSubChips()}
           </div>
 
-          <!-- Hint deslizar solo en móvil -->
-          <div class="mobile-swipe-hint" style="display:none;align-items:center;gap:6px;justify-content:flex-end;margin-bottom:8px;padding-right:16px">
-            <span style="font-size:10px;color:var(--t4);letter-spacing:.5px">desliza</span>
-            <i class="fa-solid fa-arrow-right" style="font-size:10px;color:var(--t4)"></i>
-          </div>
-
-          <div class="grid-4" id="prodGrid">${this.renderCards(list)}</div>
+          <div class="grid-4" id="prodGrid">${this.renderCards(list.slice(0, this._PER_PAG))}</div>
+          <div id="prodPag"></div>
         </div>`;
 
+      this._renderPagina();
       gsap.fromTo('.card', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, stagger: .05, ease: 'back.out(1.2)' });
     } catch (e) { showToast(e.message, true); }
   },
@@ -124,10 +128,10 @@ const ProductosPage = {
     await this._cargarProductos();
   },
 
-  async _cargarProductos() {
+  async _cargarProductos(resetPag = true) {
     const q = document.getElementById('prodSearch')?.value || '';
     const catId = this._subActiva || this._catActiva;
-    let params = 'size=50';
+    let params = 'size=200';
     if (q) params += '&nombre=' + encodeURIComponent(q);
     if (catId) params += '&categoriaId=' + catId;
     try {
@@ -135,10 +139,69 @@ const ProductosPage = {
       let list = data.content || data;
       if      (this._tipoActivo === 'productos') list = list.filter(p => !p.esCombo);
       else if (this._tipoActivo === 'combos')    list = list.filter(p => p.esCombo);
-      else if (this._tipoActivo === 'ofertas')   list = list.filter(p => p.esPromocion || p.esNuevo);
-      document.getElementById('prodGrid').innerHTML = this.renderCards(list);
-      gsap.fromTo('.card', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4, stagger: .04, ease: 'back.out(1.2)' });
+      else if (this._tipoActivo === 'ofertas')   list = list.filter(p => p.esPromocion);
+      else if (this._tipoActivo === 'nuevo')     list = list.filter(p => p.esNuevo);
+      this._listAll = list;
+      if (resetPag) this._pag = 1;
+      this._renderPagina();
     } catch (e) { showToast(e.message, true); }
+  },
+
+  _renderPagina() {
+    const total  = this._listAll.length;
+    const pages  = Math.ceil(total / this._PER_PAG);
+    const desde  = (this._pag - 1) * this._PER_PAG;
+    const slice  = this._listAll.slice(desde, desde + this._PER_PAG);
+
+    document.getElementById('prodGrid').innerHTML = this.renderCards(slice);
+    gsap.fromTo('.card', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4, stagger: .04, ease: 'back.out(1.2)' });
+
+    // Paginación
+    const pagBox = document.getElementById('prodPag');
+    if (!pagBox) return;
+    if (pages <= 1) { pagBox.innerHTML = ''; return; }
+
+    let html = `<div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:40px;padding-bottom:8px">`;
+
+    // Prev
+    html += `<button onclick="ProductosPage._irPag(${this._pag - 1})"
+      style="width:36px;height:36px;border:1px solid var(--pearl);background:${this._pag===1?'var(--cream)':'#fff'};color:${this._pag===1?'var(--t4)':'var(--t2)'};cursor:${this._pag===1?'default':'pointer'};display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:13px"
+      ${this._pag===1?'disabled':''}>
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>`;
+
+    // Números
+    for (let i = 1; i <= pages; i++) {
+      const active = i === this._pag;
+      html += `<button onclick="ProductosPage._irPag(${i})"
+        style="width:36px;height:36px;border:1px solid ${active?'var(--t1)':'var(--pearl)'};background:${active?'var(--t1)':'#fff'};color:${active?'#fff':'var(--t2)'};cursor:pointer;font-size:12px;font-weight:${active?'600':'400'};transition:all .2s;letter-spacing:.3px">
+        ${i}
+      </button>`;
+    }
+
+    // Next
+    html += `<button onclick="ProductosPage._irPag(${this._pag + 1})"
+      style="width:36px;height:36px;border:1px solid var(--pearl);background:${this._pag===pages?'var(--cream)':'#fff'};color:${this._pag===pages?'var(--t4)':'var(--t2)'};cursor:${this._pag===pages?'default':'pointer'};display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:13px"
+      ${this._pag===pages?'disabled':''}>
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>`;
+
+    // Info
+    html += `<span style="width:100%;text-align:center;font-size:11px;color:var(--t4);letter-spacing:.5px;margin-top:6px">
+      ${desde + 1}–${Math.min(desde + this._PER_PAG, total)} de ${total} productos
+    </span>`;
+
+    html += '</div>';
+    pagBox.innerHTML = html;
+  },
+
+  _irPag(n) {
+    const pages = Math.ceil(this._listAll.length / this._PER_PAG);
+    if (n < 1 || n > pages) return;
+    this._pag = n;
+    this._renderPagina();
+    // scroll suave arriba del grid
+    document.getElementById('prodGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
 
   // ── Precio con oferta (usado en cards y detalle) ──

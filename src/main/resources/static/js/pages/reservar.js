@@ -41,7 +41,7 @@ const ReservarPage = {
         style="position:relative;cursor:pointer">
         <div class="prod-img" style="position:relative">
           ${s.imagenUrl
-            ? `<img src="${H.esc(s.imagenUrl)}" style="width:100%;height:100%;object-fit:cover;pointer-events:none">`
+            ? `<img src="${H.esc(s.imagenUrl)}" style="width:100%;height:100%;object-fit:cover;object-position:${s.imagenPosicion||'50% 50%'};pointer-events:none">`
             : `<span class="srv-icon">${s.icono && /\bfa[sr]?\b|\bfa-/i.test(s.icono) ? '<i class="' + s.icono + '"></i>' : (s.icono || '✨')}</span>`}
           ${this.srvId==s.id
             ? `<div style="position:absolute;inset:0;background:rgba(212,168,67,.18);display:flex;align-items:center;justify-content:center;pointer-events:none">

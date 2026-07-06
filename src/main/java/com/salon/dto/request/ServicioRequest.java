@@ -22,6 +22,7 @@ public class ServicioRequest {
     private BigDecimal precio;
 
     private String imagenUrl;
+    private String imagenPosicion;
     private String icono;
     private Long categoriaId;
 }

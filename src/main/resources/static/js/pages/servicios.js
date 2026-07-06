@@ -30,14 +30,15 @@ const ServiciosPage={
   renderCards(list){
     return list.map(s=>`
     <div class="srv-card" data-cat="${s.categoriaNombre||''}" onclick="ServiciosPage.openDetail(${s.id})">
+      <div style="position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:4px;z-index:2">${H.badgesHtml(s)}</div>
       ${s.imagenUrl
-        ? `<div style="width:90px;height:90px;border-radius:50%;margin:0 auto 20px;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow);transition:transform .4s"><img src="${s.imagenUrl}" alt="${H.esc(s.nombre)}" style="width:100%;height:100%;object-fit:cover"></div>`
+        ? `<div style="width:90px;height:90px;border-radius:50%;margin:0 auto 20px;overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow);transition:transform .4s"><img src="${s.imagenUrl}" alt="${H.esc(s.nombre)}" style="width:100%;height:100%;object-fit:cover;object-position:${s.imagenPosicion||'50% 50%'}"></div>`
         : `<span class="srv-icon">${s.icono && /\bfa[sr]?\b|\bfa-/i.test(s.icono) ? '<i class="' + s.icono + '"></i>' : (s.icono || '✨')}</span>`
       }
       <div class="srv-name">${H.esc(s.nombre)}</div>
       <div style="font-size:11px;color:var(--t3);margin:4px 0">${H.esc((s.descripcion||'').substring(0,60))}${(s.descripcion||'').length>60?'…':''}</div>
       <div class="srv-dur"><i class="fa-regular fa-clock"></i> ${s.duracionMinutos} min</div>
-      <div class="srv-price">S/ ${Number(s.precio).toFixed(0)}</div>
+      <div style="display:flex;justify-content:center">${H.precioHtml(s)}</div>
       ${isLoggedIn()
         ?`<button class="srv-book" onclick="event.stopPropagation();ReservarPage._initSrvId='${s.id}';navigateTo('reservar')">reservar</button>`
         :`<button class="srv-book" onclick="event.stopPropagation();navigateTo('login')" style="background:var(--gold)">ingresar para reservar</button>`}
@@ -63,6 +64,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .chip-f{padding:8px 20px;font-size:11px;border:1px solid var(--pearl);background:#fff;cursor:pointer;color:var(--t2);letter-spacing:.5px;transition:all .25s}
 .chip-f.active{background:var(--t1)!important;border-color:var(--t1)!important;color:#fff!important}
 .chip-f:hover:not(.active){border-color:var(--gold-b);background:var(--gold-p);color:var(--gold)}
+.srv-card .prod-price{margin-top:14px;color:var(--gold)}
 @media(hover:none),(max-width:768px){
   .srv-book{opacity:1!important;transform:none!important}
   .sec-head{padding:48px 24px 32px}

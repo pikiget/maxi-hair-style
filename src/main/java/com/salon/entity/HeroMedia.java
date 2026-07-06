@@ -42,6 +42,10 @@ public class HeroMedia {
     @Column(name = "cta_texto", length = 100)
     private String ctaTexto;
 
+    @Builder.Default
+    @Column(name = "imagen_posicion", length = 30)
+    private String imagenPosicion = "50% 50%";
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

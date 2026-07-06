@@ -32,34 +32,44 @@ const CarritoPage = {
       const total = subtotalConDesc;
 
       document.getElementById('carritoContent').innerHTML=`
-        <div style="display:grid;grid-template-columns:${window.innerWidth<=768?'1fr':'1fr 340px'};gap:${window.innerWidth<=768?'16px':'32px'};align-items:start">
+        <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
           <!-- Items -->
-          <div>${items.map(i=>`
-            <div style="border:1px solid var(--pearl);background:var(--white);padding:16px;margin-bottom:8px;display:flex;align-items:center;gap:16px">
+          <div style="flex:1 1 340px;min-width:0">${items.map(i=>`
+            <div style="border:1px solid var(--pearl);background:var(--white);padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
               <div style="width:56px;height:56px;background:var(--cream);display:flex;align-items:center;justify-content:center;flex-shrink:0">
                 ${i.productoImagen
                   ?`<img src="${i.productoImagen}" style="width:100%;height:100%;object-fit:contain">`
                   :'<i class="fa-solid fa-bottle-droplet" style="font-size:24px;color:var(--t3)"></i>'}
               </div>
-              <div style="flex:1;min-width:0">
-                <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.esc(i.productoNombre)}</div>
+              <div style="flex:1 1 150px;min-width:110px">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.esc(i.productoNombre)}</div>
+                  ${i.esPromocion ? '<span style="background:#c0392b;color:#fff;font-size:7px;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;flex-shrink:0">oferta</span>' : ''}
+                  ${i.esNuevo && !i.esPromocion ? '<span style="background:#1a7a5e;color:#fff;font-size:7px;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;flex-shrink:0">nuevo</span>' : ''}
+                </div>
                 <div style="font-size:11px;color:var(--t4)">${i.productoSku ? `SKU: <span style="font-family:monospace">${H.esc(i.productoSku)}</span>` : ''}</div>
-                <div style="font-size:12px;color:var(--t3)">S/ ${Number(i.precioUnitario).toFixed(2)}</div>
+                <div style="font-size:12px;color:var(--t3);display:flex;align-items:center;gap:6px">
+                  <span>S/ ${Number(i.precioUnitario).toFixed(2)}</span>
+                  ${i.esPromocion && i.precioOriginal && Number(i.precioOriginal) > Number(i.precioUnitario)
+                    ? `<span style="text-decoration:line-through;color:var(--t4);font-size:11px">S/ ${Number(i.precioOriginal).toFixed(2)}</span>` : ''}
+                </div>
               </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <button style="width:28px;height:28px;border:1px solid var(--pearl);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px"
-                  onclick="CarritoPage.updateQty(${i.itemId},${i.cantidad-1})">−</button>
-                <span style="width:28px;text-align:center;font-size:13px;font-weight:500">${i.cantidad}</span>
-                <button style="width:28px;height:28px;border:1px solid var(--pearl);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px"
-                  onclick="CarritoPage.updateQty(${i.itemId},${i.cantidad+1})">+</button>
+              <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <button style="width:28px;height:28px;border:1px solid var(--pearl);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px"
+                    onclick="CarritoPage.updateQty(${i.itemId},${i.cantidad-1})">−</button>
+                  <span style="width:28px;text-align:center;font-size:13px;font-weight:500">${i.cantidad}</span>
+                  <button style="width:28px;height:28px;border:1px solid var(--pearl);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px"
+                    onclick="CarritoPage.updateQty(${i.itemId},${i.cantidad+1})">+</button>
+                </div>
+                <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;min-width:54px;text-align:right">S/ ${Number(i.subtotal).toFixed(0)}</span>
+                <button style="background:none;border:none;cursor:pointer;color:var(--t4);font-size:14px;padding:4px" onclick="CarritoPage.remove(${i.itemId})">✕</button>
               </div>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;width:70px;text-align:right">S/ ${Number(i.subtotal).toFixed(0)}</span>
-              <button style="background:none;border:none;cursor:pointer;color:var(--t4);font-size:14px" onclick="CarritoPage.remove(${i.itemId})">✕</button>
             </div>`).join('')}
           </div>
 
           <!-- Resumen -->
-          <div style="border:1px solid var(--pearl);background:var(--white);padding:28px;position:sticky;top:100px">
+          <div style="flex:0 1 340px;min-width:0;max-width:100%;border:1px solid var(--pearl);background:var(--white);padding:24px;position:sticky;top:100px">
             <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;margin-bottom:20px">Resumen</h3>
 
             <!-- Cupón -->

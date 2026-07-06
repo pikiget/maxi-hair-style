@@ -50,8 +50,11 @@ const ProductoDetallePage = {
               ${p.imagenUrl
                 ? `<img src="${p.imagenUrl}" alt="${H.esc(p.nombre)}" style="object-position:${p.imagenPosicion||'50% 50%'}">`
                 : '<i class="fa-solid fa-bottle-droplet" style="font-size:96px;color:var(--t4)"></i>'}
-              ${!inStock ? '<div style="position:absolute;top:18px;left:18px;background:#c0392b;color:#fff;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px">Agotado</div>' : ''}
-              ${p.esCombo ? '<div style="position:absolute;top:18px;right:18px;background:var(--gold);color:#fff;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px">Combo</div>' : ''}
+              <div style="position:absolute;top:18px;left:18px;display:flex;flex-direction:column;gap:6px;z-index:1">
+                ${p.esCombo ? '<span style="background:var(--gold);color:#fff;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px">Combo</span>' : ''}
+                ${H.badgesHtml(p)}
+              </div>
+              ${!inStock ? '<div style="position:absolute;top:18px;right:18px;background:#c0392b;color:#fff;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px">Agotado</div>' : ''}
             </div>
 
             <!-- Info -->

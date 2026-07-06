@@ -33,6 +33,9 @@ public class CarritoResponse {
         private Integer cantidad;
         private BigDecimal precioUnitario;
         private BigDecimal subtotal;
+        private boolean esNuevo;
+        private boolean esPromocion;
+        private BigDecimal precioOriginal;
 
         public static ItemResponse from(CarritoItem item) {
             return ItemResponse.builder()
@@ -44,6 +47,9 @@ public class CarritoResponse {
                     .cantidad(item.getCantidad())
                     .precioUnitario(item.getPrecioUnitario())
                     .subtotal(item.getSubtotal())
+                    .esNuevo(item.getProducto().isEsNuevo())
+                    .esPromocion(item.getProducto().isEsPromocion())
+                    .precioOriginal(item.getProducto().getPrecio())
                     .build();
         }
     }

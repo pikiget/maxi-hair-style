@@ -55,6 +55,7 @@ public class ServicioServiceImpl implements IServicioService {
                 .duracionMinutos(request.getDuracionMinutos())
                 .precio(request.getPrecio())
                 .imagenUrl(request.getImagenUrl())
+                .imagenPosicion(request.getImagenPosicion())
                 .icono(request.getIcono())
                 .activo(true)
                 .build();
@@ -80,6 +81,7 @@ public class ServicioServiceImpl implements IServicioService {
         servicio.setDuracionMinutos(request.getDuracionMinutos());
         servicio.setPrecio(request.getPrecio());
         servicio.setImagenUrl(request.getImagenUrl());
+        servicio.setImagenPosicion(request.getImagenPosicion());
         servicio.setIcono(request.getIcono());
 
         if (request.getCategoriaId() != null) {

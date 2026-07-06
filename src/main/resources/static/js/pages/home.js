@@ -87,10 +87,11 @@ const HomePage = {
       <div class="card" onclick="ServiciosPage.openDetail(${s.id})">
         <div class="prod-img" style="position:relative">
           ${s.imagenUrl
-            ? `<img src="${H.esc(s.imagenUrl)}" alt="${H.esc(s.nombre)}" style="width:100%;height:100%;object-fit:cover;pointer-events:none">`
+            ? `<img src="${H.esc(s.imagenUrl)}" alt="${H.esc(s.nombre)}" style="width:100%;height:100%;object-fit:cover;object-position:${s.imagenPosicion||'50% 50%'};pointer-events:none">`
             : `<span class="srv-icon">${s.icono && /\bfa[sr]?\b|\bfa-/i.test(s.icono)
                 ? '<i class="' + s.icono + '"></i>'
                 : (s.icono || '✨')}</span>`}
+          <div style="position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;z-index:1">${H.badgesHtml(s)}</div>
           ${isLoggedIn()
             ? `<div class="prod-quick"><button onclick="event.stopPropagation();ReservarPage._initSrvId='${s.id}';navigateTo('reservar')">reservar cita</button></div>`
             : `<div class="prod-quick"><button onclick="event.stopPropagation();navigateTo('login')">ingresar para reservar</button></div>`}
@@ -99,7 +100,7 @@ const HomePage = {
           <div class="prod-brand"><i class="fa-regular fa-clock"></i>&nbsp;${s.duracionMinutos} min</div>
           <div class="prod-name">${H.esc(s.nombre)}</div>
           <div class="prod-footer">
-            <div class="prod-price">S/ ${Number(s.precio).toFixed(0)}</div>
+            ${H.precioHtml(s)}
             ${isLoggedIn()
               ? `<button class="add-btn" title="Reservar" onclick="event.stopPropagation();ReservarPage._initSrvId='${s.id}';navigateTo('reservar')" style="font-size:14px">→</button>`
               : ''}
@@ -188,8 +189,36 @@ const HomePage = {
         </div>
       </section>
 
-      <!-- NOVEDADES & PROMOS -->
-      ${novPromoSection}
+      <!-- QUIZ BANNER -->
+      <section style="background:var(--t1);padding:72px 24px;text-align:center;position:relative;overflow:hidden">
+        <!-- Decoración fondo -->
+        <div style="position:absolute;inset:0;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><circle cx=%2260%22 cy=%2260%22 r=%2258%22 fill=%22none%22 stroke=%22rgba(200,169,107,0.07)%22 stroke-width=%221%22/></svg>') repeat;opacity:1;pointer-events:none"></div>
+        <div style="position:relative;z-index:1;max-width:560px;margin:0 auto">
+          <!-- Ícono -->
+          <div style="width:68px;height:68px;border-radius:50%;background:rgba(200,169,107,.15);border:1px solid rgba(200,169,107,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 28px">
+            <i class="fa-solid fa-flask-vial" style="font-size:24px;color:var(--gold)"></i>
+          </div>
+          <!-- Eyebrow -->
+          <p style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px">diagnóstico capilar</p>
+          <!-- Título -->
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4.5vw,50px);font-weight:300;color:#fff;line-height:1.15;margin-bottom:16px">
+            ¿Qué productos son<br><em style="color:var(--gold);font-style:italic">ideales para ti?</em>
+          </h2>
+          <!-- Subtexto -->
+          <p style="font-size:13px;color:rgba(255,255,255,.55);line-height:1.9;margin-bottom:36px">
+            Responde 4 preguntas y te recomendamos los productos perfectos para tu tipo de cabello.
+          </p>
+          <!-- Botón -->
+          <button onclick="navigateTo('quiz')"
+            style="display:inline-flex;align-items:center;gap:10px;padding:15px 36px;background:var(--gold);color:#fff;border:none;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:opacity .2s"
+            onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            comenzar quiz
+          </button>
+          <!-- Detalle -->
+          <p style="margin-top:18px;font-size:10px;color:rgba(255,255,255,.3);letter-spacing:1px">Solo 4 preguntas · Sin registro requerido</p>
+        </div>
+      </section>
 
       <!-- SERVICIOS -->
       <div class="sec-head">
@@ -200,6 +229,9 @@ const HomePage = {
       <section class="px-main pb-80">
         ${srvCards.length ? this._slider('hs-srv', srvCards.join('')) : '<p style="text-align:center;color:var(--t3)">Sin servicios disponibles</p>'}
       </section>
+
+      <!-- NOVEDADES & PROMOS -->
+      ${novPromoSection}
 
       <!-- PRODUCTOS -->
       <div class="sec-head">
@@ -280,20 +312,10 @@ const HomePage = {
       const img = document.createElement('img');
       img.src = m.url;
       img.alt = m.titulo || 'Banner';
+      img.style.objectPosition = m.imagenPosicion || '50% 50%';
       slide.appendChild(img);
 
-      // Overlay con título + CTA si tiene categoría
-      if (m.categoriaNombre || m.titulo || m.ctaTexto) {
-        const overlay = document.createElement('div');
-        overlay.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:60px;background:linear-gradient(transparent 40%,rgba(0,0,0,.45));text-align:center;pointer-events:none';
-        overlay.innerHTML = `
-          ${m.categoriaNombre ? `<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:8px">${H.esc(m.categoriaNombre)}</div>` : ''}
-          ${m.titulo ? `<div style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,56px);color:#fff;font-weight:300;line-height:1.1;text-shadow:0 2px 20px rgba(0,0,0,.4)">${H.esc(m.titulo)}</div>` : ''}
-          ${m.ctaTexto ? `<button style="pointer-events:auto;margin-top:20px;padding:12px 36px;background:var(--gold);color:#fff;border:none;letter-spacing:1.5px;text-transform:uppercase;font-size:11px;cursor:pointer;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'" onclick="HomePage._navBanner('${m.categoriaTipo||''}','${m.categoriaId||''}')">${H.esc(m.ctaTexto)}</button>` : ''}`;
-        slide.appendChild(overlay);
-      }
-
-      // Click en la imagen navega a la categoría
+      // Click en la imagen navega a la categoría (si tiene una configurada)
       if (m.categoriaId && m.categoriaTipo) {
         img.style.cursor = 'pointer';
         img.onclick = () => HomePage._navBanner(m.categoriaTipo, m.categoriaId);
